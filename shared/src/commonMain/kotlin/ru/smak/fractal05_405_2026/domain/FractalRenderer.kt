@@ -6,7 +6,7 @@ import kotlin.concurrent.thread
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
     private val colorScheme: ColorScheme = ColorSchemes.Original,
-    private val iterationsFor: (Plane) -> Int = { fractal.nMax },
+    private val iterationsFor: (Plane) -> Int = Iterations::forPlane,
 ) {
     fun render(plane: Plane): IntArray {
         val width = plane.width
