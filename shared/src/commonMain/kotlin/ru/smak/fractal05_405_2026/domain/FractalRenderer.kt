@@ -1,4 +1,3 @@
-
 package ru.smak.fractal05_405_2026.domain
 
 import ru.smak.fractal05_405_2026.application.Converter
@@ -7,12 +6,15 @@ import kotlin.concurrent.thread
 class FractalRenderer(
     private val fractal: AlgebraicFractal,
     private val colorScheme: ColorScheme = ColorSchemes.Original,
+    private val iterationsFor: (Plane) -> Int = { fractal.nMax },
 ) {
     fun render(plane: Plane): IntArray {
         val width = plane.width
         val height = plane.height
 
         require(width > 0 && height > 0)
+
+        fractal.nMax = iterationsFor(plane)
 
         val pixels = IntArray(width * height)
         val threadCount = minOf(
