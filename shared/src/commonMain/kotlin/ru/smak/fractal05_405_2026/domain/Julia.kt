@@ -2,7 +2,7 @@ package ru.smak.fractal05_405_2026.domain
 
 class Julia(
     private val c: Complex,
-    val nMax: Int,
+    override var nMax: Int,
     val rSquared: Double = 4.0,
 ) : AlgebraicFractal {
 
