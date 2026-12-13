@@ -17,6 +17,8 @@ kotlin {
             api(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation("io.github.vinceglb:filekit-dialogs-compose:0.17.0")
+            implementation(libs.jcodec)
+            implementation(libs.jcodec.javase)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
