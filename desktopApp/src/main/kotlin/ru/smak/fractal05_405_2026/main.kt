@@ -14,6 +14,8 @@ import ru.smak.fractal05_405_2026.ui.rendering.ComposableFractalPainter
 import ru.smak.fractal05_405_2026.ui.viewmodels.MainViewModel
 import ru.smak.fractal05_405_2026.domain.ColorScheme
 import ru.smak.fractal05_405_2026.domain.ColorSchemes
+import ru.smak.fractal05_405_2026.domain.Keyframe
+import ru.smak.fractal05_405_2026.ui.KeyframePanel
 
 fun main() = application {
     Window(
@@ -42,6 +44,13 @@ fun main() = application {
         }
 
         val viewModel = remember { MainViewModel() }
+        var showKeyframeWindow by remember {
+            mutableStateOf(false)
+        }
+
+        val keyframes = remember {
+            mutableStateListOf<Keyframe>()
+        }
 
         MenuBar {
             Menu("Формула") {
@@ -63,7 +72,14 @@ fun main() = application {
                     onClick = { power = 5 }
                 )
             }
-
+            Menu("Экскурсия") {
+                Item(
+                    text = "Ключевые кадры",
+                    onClick = {
+                        showKeyframeWindow = true
+                    }
+                )
+            }
             Menu("Цветовая схема") {
                 RadioButtonItem(
                     text = "Исходная",
@@ -107,6 +123,40 @@ fun main() = application {
         }
 
         App(viewModel, painter)
+
+        if (showKeyframeWindow) {
+            Window(
+                onCloseRequest = {
+                    showKeyframeWindow = false
+                },
+                title = "Экскурсия по фракталу"
+            ) {
+                KeyframePanel(
+                    keyframes = keyframes,
+                    onAdd = {
+                        keyframes.add(
+                            Keyframe(
+                                plane = viewModel.plane,
+                                power = power,
+                                colorScheme = colorScheme,
+                                nMax = nMax,
+                                rSquared = rSquared
+                            )
+                        )
+                    },
+                    onRemove = { index ->
+                        keyframes.removeAt(index)
+                    },
+                    onPrepareVideo = { request ->
+                        println("Keyframes: ${request.keyframes.size}")
+                        println("Duration: ${request.duration}")
+                        println("FPS: ${request.fps}")
+                        println("Total frames: ${request.totalFrames}")
+                    }
+                )
+            }
+        }
+
 
         val jp = viewModel.juliaPoint
         if (jp != null) {
