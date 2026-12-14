@@ -16,8 +16,12 @@ fun KeyframePanel(
     keyframes: List<Keyframe>,
     onAdd: () -> Unit,
     onRemove: (Int) -> Unit,
-    onPrepareVideo: (VideoRequest) -> Unit,)
-{
+    onExportVideo: (VideoRequest) -> Unit,
+    isExporting: Boolean = false,
+    exportProgress: Float = 0f,
+    exportStatus: String? = null,
+    onCancelExport: () -> Unit = {},
+) {
     var durationText by remember { mutableStateOf("10") }
     var fpsText by remember { mutableStateOf("30") }
 
@@ -29,7 +33,7 @@ fun KeyframePanel(
                 fps != null && fps in 1..60
 
     val totalFrames = if (validSettings) {
-        duration!!.toLong() * fps!!
+        duration.toLong() * fps
     } else {
         0L
     }
@@ -44,9 +48,12 @@ fun KeyframePanel(
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            Text("Количество кадров: ${keyframes.size}")
+            Text("Ключевых кадров: ${keyframes.size}")
 
-            Button(onClick = onAdd) {
+            Button(
+                onClick = onAdd,
+                enabled = !isExporting,
+            ) {
                 Text("Добавить кадр")
             }
 
@@ -74,7 +81,8 @@ fun KeyframePanel(
                             }
 
                             TextButton(
-                                onClick = { onRemove(index) }
+                                onClick = { onRemove(index) },
+                                enabled = !isExporting,
                             ) {
                                 Text("Удалить")
                             }
@@ -102,6 +110,7 @@ fun KeyframePanel(
                     onValueChange = { durationText = it },
                     label = { Text("Длительность (сек.)") },
                     singleLine = true,
+                    enabled = !isExporting,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -110,19 +119,26 @@ fun KeyframePanel(
                     onValueChange = { fpsText = it },
                     label = { Text("FPS") },
                     singleLine = true,
+                    enabled = !isExporting,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             Text("Всего кадров: $totalFrames")
+            Text(
+                "Видео сохраняется в MP4. Разрешение подбирается по размеру окна " +
+                        "(не больше 1280×720).",
+                style = MaterialTheme.typography.bodySmall
+            )
 
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                enabled = validSettings &&
+                enabled = !isExporting &&
+                        validSettings &&
                         keyframes.size >= 2 &&
                         totalFrames >= keyframes.size.toLong(),
                 onClick = {
-                    onPrepareVideo(
+                    onExportVideo(
                         VideoRequest(
                             keyframes = keyframes.toList(),
                             duration = duration!!,
@@ -131,15 +147,33 @@ fun KeyframePanel(
                     )
                 }
             ) {
-                Text("Подготовить видео")
+                Text("Экспортировать видео")
+            }
+
+            if (isExporting) {
+                LinearProgressIndicator(
+                    progress = { exportProgress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Экспорт: ${(exportProgress * 100).toInt()}%")
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onCancelExport) {
+                        Text("Отмена")
+                    }
+                }
+            }
+
+            exportStatus?.let {
+                Text(it)
             }
 
             if (keyframes.size < 2) {
                 Text("Добавьте минимум два ключевых кадра")
             }
-
-            Text("Экспорт видео будет подключён отдельно")
-
 
             if (!validSettings) {
                 Text(
@@ -147,7 +181,6 @@ fun KeyframePanel(
                     color = MaterialTheme.colorScheme.error
                 )
             }
-
         }
     }
 }
