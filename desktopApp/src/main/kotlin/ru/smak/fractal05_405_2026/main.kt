@@ -1,9 +1,9 @@
 package ru.smak.fractal05_405_2026
 
 import androidx.compose.runtime.*
-import androidx.compose.ui.window.MenuBar
-import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.application
+import androidx.compose.ui.window.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -56,6 +56,12 @@ fun main() = application {
 
         val viewModel = remember { MainViewModel() }
         var showKeyframeWindow by remember {
+            mutableStateOf(false)
+        }
+        var showAboutWindow by remember {
+            mutableStateOf(false)
+        }
+        var showSecret by remember {
             mutableStateOf(false)
         }
 
@@ -136,6 +142,10 @@ fun main() = application {
                 Item("Создать изображение", onClick = {
                     ImageSaver.saveFractal(viewModel.plane, renderer)
                 })
+            }
+            Menu("Справка") {
+                Item("О программе", onClick = { showAboutWindow = true })
+                Item("Секретная кнопочка", onClick = { showSecret = true })
             }
         }
 
@@ -235,6 +245,26 @@ fun main() = application {
                     exportProgress = exportProgress,
                     exportStatus = exportStatus,
                     onCancelExport = { exportJob?.cancel() },
+                )
+            }
+        }
+        if (showAboutWindow) {
+            DialogWindow(
+                onCloseRequest = { showAboutWindow = false},
+                title = "О программе"
+            ) {
+                Text(
+                    text = "MondelBRO\nУльтрамегапросмоторщик-фракталов"
+                )
+            }
+        }
+        if (showSecret) {
+            DialogWindow(
+                onCloseRequest = { showSecret = false},
+                title = "Поздравление"
+            ) {
+                Text(
+                    text = "Сергей Владиславович, с Днём рождения!!!"
                 )
             }
         }
