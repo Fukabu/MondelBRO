@@ -4,6 +4,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.window.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -253,9 +255,16 @@ fun main() = application {
                 onCloseRequest = { showAboutWindow = false},
                 title = "О программе"
             ) {
-                Text(
-                    text = "MondelBRO\nУльтрамегапросмоторщик-фракталов"
-                )
+                Column (
+                ) {
+                    Text(
+                        "MondelBRO",
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Ультрамега-просмоторщик фракталов"
+                    )
+                }
             }
         }
         if (showSecret) {
