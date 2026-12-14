@@ -38,6 +38,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.*
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -84,24 +85,35 @@ fun App(
                     .fillMaxSize()
                     .padding(8.dp)
                     .onPointerEvent(PointerEventType.Press) {
-                        viewModel.showSelection = true
-                        viewModel.addSelectionPoint(it.changes.first().position)
-                    }
-                    .onPointerEvent(PointerEventType.Release) {
-                        viewModel.showSelection = false
-                        viewModel.clearSelection()
+                        val position = it.changes.first().position
+                        when (it.button) {
+                            PointerButton.Primary -> {     // левая кнопка: выделение
+                                viewModel.showSelection = true
+                                viewModel.addSelectionPoint(position)
+                            }
+                            PointerButton.Secondary -> viewModel.startPan(position) // правая: сдвиг
+                            else -> {}
+                        }
                     }
                     .onPointerEvent(PointerEventType.Move) {
+                        val position = it.changes.first().position
                         if (viewModel.showSelection) {
-                            viewModel.addSelectionPoint(it.changes.first().position)
+                            viewModel.addSelectionPoint(position)
                         }
+                        viewModel.pan(position)
                     }
                     .onPointerEvent(PointerEventType.Release) {
-                        viewModel.showSelection = false
-                        if (!viewModel.selectionRect.isDefined) {
-                            viewModel.selectionRect.point?.let { viewModel.selectJuliaPoint(it) }
+                        when (it.button) {
+                            PointerButton.Primary -> {
+                                viewModel.showSelection = false
+                                if (!viewModel.selectionRect.isDefined) {
+                                    viewModel.selectionRect.point?.let { p -> viewModel.selectJuliaPoint(p) }
+                                }
+                                viewModel.clearSelection()
+                            }
+                            PointerButton.Secondary -> viewModel.endPan()
+                            else -> {}
                         }
-                        viewModel.clearSelection()
                     }
                     .clipToBounds()
             ) {

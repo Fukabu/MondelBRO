@@ -33,6 +33,40 @@ class MainViewModel: ViewModel() {
 
     var juliaPoint: Complex? by mutableStateOf(null)
 
+    private var panPoint: Offset? = null
+    private var panSaved = false
+
+    fun startPan(point: Offset) {
+        panPoint = point
+        panSaved = false
+    }
+
+    fun pan(point: Offset) {
+        val last = panPoint ?: return
+        if (point == last) return
+
+        if (!panSaved) {
+            cancelAction.save(plane)
+            panSaved = true
+        }
+
+        val dx = (point.x - last.x) / plane.xDen
+        val dy = (point.y - last.y) / plane.yDen
+
+        plane = plane.copy(
+            xMin = plane.xMin - dx,
+            xMax = plane.xMax - dx,
+            yMin = plane.yMin + dy,
+            yMax = plane.yMax + dy
+        )
+        base = plane.copy()
+        panPoint = point
+    }
+
+    fun endPan() {
+        panPoint = null
+    }
+
     fun onCanvasSizeChange(size: IntSize) {
         if (size.width <= 0 || size.height <= 0) return
         plane = base.expandToRatio(size.width.toDouble() / size.height)
